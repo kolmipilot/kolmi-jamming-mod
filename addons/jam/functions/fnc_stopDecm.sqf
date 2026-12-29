@@ -19,21 +19,12 @@
  */
 params ["_plane"];
 
-// 1) stop all per-missile trackers
-private _pfhs = _plane getVariable [QGVAR(DecmPfhs), []];
-{
-    [_x] call CBA_fnc_removePerFrameHandler;
-} forEach _pfhs;
-_plane setVariable [QGVAR(DecmPfhs), [], true];
+if (isNull _plane) exitWith {};
 
-// 2) remove the IncomingMissile event handler
-private _handlerId = _plane getVariable [QGVAR(DecmId), -1];
-if (_handlerId >= 0 && {!isNull _plane}) then {
-    _plane removeEventHandler ["IncomingMissile", _handlerId];
-    _plane setVariable [QGVAR(DecmId), -1, true];
-};
+// 1) stop trackers and the IncomingMissile handler on whichever client started DECM
+[QGVAR(stopDecmEvent), [_plane]] call CBA_fnc_globalEvent;
 
-// 3) hand unresolved missiles back to DAS, or drop them if DAS is off.
+// 2) hand unresolved missiles back to DAS, or drop them if DAS is off.
 // The UI is shared with DAS, so it is left running - it hides itself when no threats remain.
 private _dasArray = _plane getVariable [QGVAR(dasArray), []];
 if (_plane getVariable [QGVAR(DasActive), false]) then {

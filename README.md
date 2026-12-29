@@ -33,7 +33,7 @@ You can also configure EWS settings individually for specific aircraft classes d
 
 Select an aircraft and open its attributes under **kolmiJAM Attributes**. You can:
 
-- Enable or disable EWS for that aircraft class.
+- Enable or disable EWS for that aircraft class. This checkbox adds the actions; the values below alone do not.
 - Set a custom ECM range.
 - Set a custom ECM active time.
 - Set a custom ECM cooldown time.
@@ -61,9 +61,10 @@ The automatic flare drop is **not hard-coded to one aircraft**. By default DAS r
 ```sqf
 params ['_plane'];
 [_plane, 'Peral_F35B_CM_Launcher'] call BIS_fnc_fire;
+[_plane, 'CMFlareLauncher_Singles'] call BIS_fnc_fire;
 ```
 
-The `Peral_F35B_CM_Launcher` magazine is specific to the Peral F-35B, so on other aircraft the default flare may not exist. The auto flare code is a **CBA EDITBOX setting** (`kolmiJAM` → **Auto flare code**); if you know SQF you can replace it with anything you want, for example:
+This covers the Peral F-35B and aircraft with the `CMFlareLauncher_Singles` weapon mode; on other aircraft the default flare may not exist. The auto flare code is a **CBA EDITBOX setting** (`kolmiJAM` → **Auto flare code**); if you know SQF you can replace it with anything you want, for example:
 
 ```sqf
 // vanilla aircraft - fires one flare from the built-in countermeasure system
@@ -92,4 +93,4 @@ Only functions intended for third-party use are listed; internal helpers are exc
 
 - Arma 3
 - CBA_A3
-- ACE (used for missile seeker metadata) – recommended, not strictly required
+- ACE3 (`ace_common` is a hard dependency; also used for missile seeker metadata)

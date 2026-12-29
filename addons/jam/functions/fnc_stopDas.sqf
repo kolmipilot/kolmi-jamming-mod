@@ -19,27 +19,12 @@
  */
 params ["_plane"];
 
-// 1) stop all per-missile trackers
-private _pfhs = _plane getVariable [QGVAR(DasPfhs), []];
-{
-    [_x] call CBA_fnc_removePerFrameHandler;
-} forEach _pfhs;
-_plane setVariable [QGVAR(DasPfhs), [], true];
+if (isNull _plane) exitWith {};
 
-// 2) remove the IncomingMissile event handler
-private _handlerId = _plane getVariable [QGVAR(DasId), -1];
-if (_handlerId >= 0 && {!isNull _plane}) then {
-    _plane removeEventHandler ["IncomingMissile", _handlerId];
-    _plane setVariable [QGVAR(DasId), -1, true];
-};
+// 1) stop trackers and the IncomingMissile handler on whichever client started DAS
+[QGVAR(stopDasEvent), [_plane]] call CBA_fnc_globalEvent;
 
-// 3) clean up the DAS launch markers (local, from createMarkerLocal in fnc_startDas)
-private _dasMarkers = allMapMarkers select {(_x find "LaunchSite_") == 0};
-{
-    deleteMarkerLocal _x;
-} forEach _dasMarkers;
-
-// 4) clear the DAS array
+// 2) clear the DAS array
 _plane setVariable [QGVAR(dasArray), [], true];
 
 _plane setVariable [QGVAR(DasActive), false, true];

@@ -2,10 +2,12 @@
 
 params ["_plane"];
 
+if (_plane getVariable [QGVAR(DasActive), false]) exitWith {};
+
 _plane setVariable [QGVAR(DasActive), true, true];
 
 // Handles of the per-missile polling loops, so stopDas can clean them up
-_plane setVariable [QGVAR(DasPfhs), [], true];
+_plane setVariable [QGVAR(DasPfhs), []];
 
 // Catch every missile fired on the plane. Engine event params:
 // _this = [target, ammo, vehicle, instigator, missile]
@@ -28,7 +30,8 @@ private _id = [_plane, "IncomingMissile", {
     private _threats = getSensorThreats _target;
     TRACE_1("sensor threats",_threats);
         // 1) missile's own entry sensors only
-        private _ownThreat = _threats param [_threats findIf {(_x select 0) isEqualTo _missile}, [], [[]]];
+        private _threatIndex = _threats findIf {(_x select 0) isEqualTo _missile};
+        private _ownThreat = if (_threatIndex >= 0) then {_threats select _threatIndex} else {[]};
         private _own = [];
         if (count _ownThreat > 0) then {
             _own = _ownThreat select 2;
@@ -146,6 +149,7 @@ private _id = [_plane, "IncomingMissile", {
     [{
     params ["_target", "_vehicle"];
     if (isNull _target || isNull _vehicle) exitWith {};
+    if !(_target getVariable [QGVAR(DasActive), false]) exitWith {}; // DAS was switched off meanwhile
     private _distanceM = _target distance _vehicle;
     private _truePosition = position _vehicle;
     private _errorRadius = _distanceM * 0.05;
@@ -171,7 +175,7 @@ private _id = [_plane, "IncomingMissile", {
 }, [_target, _vehicle], 15] call CBA_fnc_waitAndExecute;
 
     // Remember the tracking handle for stopDas
-    _plane setVariable [QGVAR(DasPfhs), (_plane getVariable [QGVAR(DasPfhs), []]) + [_pfh], true];
+    _plane setVariable [QGVAR(DasPfhs), (_plane getVariable [QGVAR(DasPfhs), []]) + [_pfh]];
     
     // Start UI monitoring PFH on first missile
     if (vehicle player isEqualTo _target) then {
@@ -179,4 +183,4 @@ private _id = [_plane, "IncomingMissile", {
     };
 }, _plane] call CBA_fnc_addBISEventHandler;
 
-_plane setVariable [QGVAR(DasId), _id, true];
+_plane setVariable [QGVAR(DasId), _id];

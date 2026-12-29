@@ -33,7 +33,7 @@
 [
     QGVAR(EcmCoolTime),
     "SLIDER",
-    ["Ecm cool time in", "ECM cool time in s"],
+    ["Ecm cool time in s", "ECM cool time in s"],
     CBA_SETTINGS_CAT,
     [0, 1000, 90, 0],
     1
@@ -60,14 +60,14 @@
 [
     QGVAR(autoFlareC),
     "EDITBOX",
-    [LLSTRING(SETTING_EWS_PLANES), LLSTRING(SETTING_EWS_PLANES_DISC)],
+    [LLSTRING(setting_auto_flare), LLSTRING(setting_auto_flare_disc)],
     CBA_SETTINGS_CAT,
     "params ['_plane'];
     [_plane, 'Peral_F35B_CM_Launcher'] call BIS_fnc_fire;
     [_plane, 'CMFlareLauncher_Singles'] call BIS_fnc_fire;",
     1,
     {
-        // Cache the parsed list; GVAR(ewsPlanes) itself stays the raw CBA setting string
+        // Cache the compiled code
         missionNamespace setVariable [QGVAR(autoFlareCode), [_this] call FUNC(compileCode), true];
     },
     true

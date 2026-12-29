@@ -1,9 +1,10 @@
 #include "..\script_component.hpp"
 params ["_plane"];
 
+if (_plane getVariable [QGVAR(EwsActive), false]) exitWith {};
+
 _plane setVariable [QGVAR(EwsActive), true, true];
 TRACE_1("ecm activated for plane:",_plane);
-systemChat format ["SYSTEM: SENSOR JAMMING ACTIVE. RANGE: %1 m, TIME: %2 s", GVAR(EcmRange), GVAR(EcmTime)];
 
 private _range = GVAR(EcmRange);
 private _sleep_time = GVAR(EcmTime);
@@ -16,22 +17,25 @@ private _index = _ewsUnits findIf {(_x select 0) isEqualTo typeOf _plane};
 if (_index != -1) then {
     private _planeData = _ewsUnits select _index;
 
-    _range = _planeData select 1;
-    _sleep_time = _planeData select 2;
-    _cooltime = _planeData select 3;
+    // -1 = not configured for this class, keep the CBA setting
+    if ((_planeData select 1) >= 0) then {_range = _planeData select 1};
+    if ((_planeData select 2) >= 0) then {_sleep_time = _planeData select 2};
+    if ((_planeData select 3) >= 0) then {_cooltime = _planeData select 3};
 };
+
+systemChat format ["SYSTEM: SENSOR JAMMING ACTIVE. RANGE: %1 m, TIME: %2 s", _range, _sleep_time];
 
 _plane setVariable [QGVAR(ecmHostiles), [], true];
 
 private _pfh = [{
     params ["_args", "_handle"];
-    _args params ["_range", "_sleep_time", "_plane", "_side", "_cooltime", "_startTime"];
+    _args params ["_range", "_sleep_time", "_plane", "_side", "_cooltime", "_startTime", "_hostiles"];
 
-    if (isNull _plane || {!alive _plane}) exitWith {
+    // Plane or pilot lost: restore the jammed sensors right away
+    if (isNull _plane || {!alive _plane} || {!(isNull (driver _plane)) && {!alive (driver _plane)}}) exitWith {
         [_handle] call CBA_fnc_removePerFrameHandler;
+        [_plane, _hostiles, _cooltime] call FUNC(stopJamming);
     };
-
-    private _hostiles = _plane getVariable [QGVAR(ecmHostiles), []];
 
     {
         if ((side _x != _side) && {[_side, side _x] call BIS_fnc_sideIsEnemy} && {!(_x in _hostiles)}) then {
@@ -60,6 +64,6 @@ private _pfh = [{
         [_handle] call CBA_fnc_removePerFrameHandler;
         [_plane, _hostiles, _cooltime] call FUNC(stopJamming);
     };
-}, GVAR(SensorJammingInterval), [_range, _sleep_time, _plane, _side, _cooltime, diag_tickTime]] call CBA_fnc_addPerFrameHandler;
+}, GVAR(SensorJammingInterval), [_range, _sleep_time, _plane, _side, _cooltime, diag_tickTime, []]] call CBA_fnc_addPerFrameHandler;
 
 _plane setVariable [QGVAR(ecmPfh), _pfh];

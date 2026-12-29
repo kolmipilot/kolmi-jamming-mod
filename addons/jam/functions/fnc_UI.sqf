@@ -57,7 +57,7 @@ if (!isNil {_plane getVariable QGVAR(uiPfhHandle)}) then {
 
             _live || {_state in ["JAMMED", "DODGED"] && {_now < _expiry}}
         };
-        _plane setVariable [QGVAR(dasArray), _dasArray, true];
+        _plane setVariable [QGVAR(dasArray), _dasArray]; // local, this runs 10x per second
 
         // Only process UI if player is still in this plane
         if (vehicle _unit isNotEqualTo _plane) exitWith {};

@@ -2,8 +2,10 @@
 
 params ["_plane"];
 
+if (_plane getVariable [QGVAR(DecmActive), false]) exitWith {};
+
 _plane setVariable [QGVAR(DecmActive), true, true];
-_plane setVariable [QGVAR(DecmPfhs), [], true];
+_plane setVariable [QGVAR(DecmPfhs), []];
 
 private _id = [_plane, "IncomingMissile", {
     params ["_target", "_ammo", "_vehicle", "_instigator", "_missile"];
@@ -64,7 +66,7 @@ private _id = [_plane, "IncomingMissile", {
             private _pfhIndex = _pfhs find _handle;
             if (_pfhIndex >= 0) then {
                 _pfhs deleteAt _pfhIndex;
-                _plane setVariable [QGVAR(DecmPfhs), _pfhs, true];
+                _plane setVariable [QGVAR(DecmPfhs), _pfhs];
             };
             [_handle] call CBA_fnc_removePerFrameHandler;
         };
@@ -89,6 +91,7 @@ private _id = [_plane, "IncomingMissile", {
 
             if (_jammed) then {
                 TRACE_2("DECM jam success",_missile,_target);
+                [_handle] call CBA_fnc_removePerFrameHandler; // done with this missile
                 _dasArray = _plane getVariable [QGVAR(dasArray), []];
                 _dasIndex = _dasArray findIf {(_x param [0, objNull]) isEqualTo _missile};
                 if (_dasIndex >= 0) then {
@@ -119,9 +122,9 @@ private _id = [_plane, "IncomingMissile", {
                 TRACE_2("DECM jam fail",_missile,_target);
             };
     }, GVAR(MissleJammingInterval), [_target, _missile, _plane, _ammo, _seeker]] call CBA_fnc_addPerFrameHandler;
-    _plane setVariable [QGVAR(DecmPfhs), (_plane getVariable [QGVAR(DecmPfhs), []]) + [_pfh], true];
+    _plane setVariable [QGVAR(DecmPfhs), (_plane getVariable [QGVAR(DecmPfhs), []]) + [_pfh]];
     };
 }, _plane] call CBA_fnc_addBISEventHandler;
 
-_plane setVariable [QGVAR(DecmId), _id, true];
+_plane setVariable [QGVAR(DecmId), _id];
 

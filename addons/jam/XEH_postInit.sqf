@@ -3,9 +3,10 @@
 missionNamespace setVariable [QGVAR(ewsPlanesList), [GVAR(ewsPlanes), "CfgVehicles"] call FUNC(getList), true];
 
 if (hasInterface) then {
-    private _planes = GVAR(ewsPlanesList) + ((missionNamespace getVariable [QGVAR(ewsUnits), []]) apply {_x select 0});
     [{
-        params ["_planes"];
+        private _edenPlanes = (missionNamespace getVariable [QGVAR(ewsUnits), []]) select {_x select 4};
+        private _planes = GVAR(ewsPlanesList) + (_edenPlanes apply {_x select 0});
+        _planes = _planes arrayIntersect _planes; // one set of actions per class
         {
         diag_log format ["Adding eventhandler init for %1",_x];
         [_x, "Init", {
@@ -59,9 +60,43 @@ if (hasInterface) then {
         }, false, [], true] call CBA_fnc_addClassEventHandler;
     } forEach _planes;
     TRACE_1("adding actiosn to planes",_planes)
-    }, [_planes]] call CBA_fnc_execNextFrame;
+    }] call CBA_fnc_execNextFrame;
 
 };
+
+// Handler ids are only valid on the client that started the system, so every client cleans up its own
+[QGVAR(stopDasEvent), {
+    params ["_plane"];
+    {
+        [_x] call CBA_fnc_removePerFrameHandler;
+    } forEach (_plane getVariable [QGVAR(DasPfhs), []]);
+    _plane setVariable [QGVAR(DasPfhs), []];
+
+    private _handlerId = _plane getVariable [QGVAR(DasId), -1];
+    if (_handlerId >= 0) then {
+        _plane removeEventHandler ["IncomingMissile", _handlerId];
+        _plane setVariable [QGVAR(DasId), -1];
+    };
+
+    private _markerPrefix = format ["LaunchSite_%1_", netId _plane];
+    {
+        deleteMarkerLocal _x;
+    } forEach (allMapMarkers select {(_x find _markerPrefix) == 0});
+}] call CBA_fnc_addEventHandler;
+
+[QGVAR(stopDecmEvent), {
+    params ["_plane"];
+    {
+        [_x] call CBA_fnc_removePerFrameHandler;
+    } forEach (_plane getVariable [QGVAR(DecmPfhs), []]);
+    _plane setVariable [QGVAR(DecmPfhs), []];
+
+    private _handlerId = _plane getVariable [QGVAR(DecmId), -1];
+    if (_handlerId >= 0) then {
+        _plane removeEventHandler ["IncomingMissile", _handlerId];
+        _plane setVariable [QGVAR(DecmId), -1];
+    };
+}] call CBA_fnc_addEventHandler;
 
 [QGVAR(disableSensorEvent), {
     params ["_unit", "_componentName"];

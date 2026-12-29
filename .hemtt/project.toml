@@ -8,8 +8,8 @@ mainprefix = "z"
 include = [
     "mod.cpp",
     "README.md",
-    "LICENSE.md",
-    "Jammicon.paa"
+    "LICENSE",
+    "JammIcon.paa"
 ]
 
 [version]

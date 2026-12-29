@@ -4,7 +4,7 @@
 
 #define DFUNC(var1) TRIPLES(ADDON,fnc,var1)
 
-// ACE3 reference macros
+// ACE3 reference macros - IGNORE_STRING_WARNING(str_kolmijam_module_string)
 #define ACE_PREFIX ace
 
 #define ACEGVAR(module,var)         TRIPLES(ACE_PREFIX,module,var)

@@ -12,3 +12,4 @@ PREP(setECMRange);
 PREP(setECMTime);
 PREP(setECMCoolTime);
 PREP(setEWS);
+PREP(setEwsData);

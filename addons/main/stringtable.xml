@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="kolmiJAM">
     <Package name="main">
-        <Key ID="str_kolmiJAM_main_url">
+        <Key ID="str_kolmijam_main_url">
             <English>https://github.com/kolmipilot/kolmi-jamming-mod</English>
         </Key>
     </Package>

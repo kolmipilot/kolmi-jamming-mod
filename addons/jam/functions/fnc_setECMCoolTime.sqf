@@ -21,18 +21,4 @@ params [
     ["_ecmCoolTime", 90, [0]]
 ];
 
-if (!isServer || {isNull _unit}) exitWith {};
-
-private _unitClass = typeOf _unit;
-
-private _ewsUnits = missionNamespace getVariable [QGVAR(ewsUnits), []];
-
-private _index = _ewsUnits findIf {(_x select 0) isEqualTo _unitClass};
-
-if (_index != -1) then {
-    (_ewsUnits select _index) set [3, _ecmCoolTime];
-} else {
-    _ewsUnits pushBack [_unitClass, GVAR(EcmRange), GVAR(EcmTime), _ecmCoolTime];
-};
-
-missionNamespace setVariable [QGVAR(ewsUnits), _ewsUnits];
+[_unit, 3, _ecmCoolTime] call FUNC(setEwsData);

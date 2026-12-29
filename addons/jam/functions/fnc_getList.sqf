@@ -22,7 +22,7 @@ private _clipstring = _str splitString ", ""[]()'";
 private _array = [];
 {
     if (isClass(configFile >> _cfg >> _x) || _cfg isEqualTo "") then {
-        _array pushBackUnique _x
+        _array pushBackUnique ([configName (configFile >> _cfg >> _x), _x] select (_cfg isEqualTo ""));
     };
     nil
 } count _clipstring;

@@ -11,33 +11,33 @@ def getDefinedStrings(filepath):
     # print("getDefinedStrings {0}".format(filepath))
     with open(filepath, 'r', encoding="latin-1") as file:
         content = file.read()
-        srch = re.compile('Key ID\=\"(str_kolmiJAM_[_a-zA-Z0-9]*)"', re.IGNORECASE)
+        srch = re.compile(r'Key ID\=\"(str_kolmiJAM_[_a-zA-Z0-9]*)"', re.IGNORECASE)
         modStrings = srch.findall(content)
     modStrings = [s.lower() for s in modStrings]
     return modStrings
 
 def getStringUsage(filepath):
-    selfmodule = (re.search('(addons|optionals)[\W]*([_a-zA-Z0-9]*)', filepath)).group(2)
+    selfmodule = (re.search(r'(addons|optionals)[\W]*([_a-zA-Z0-9]*)', filepath)).group(2)
     # print("Checking {0} from {1}".format(filepath,selfmodule))
     fileStrings = []
 
     with open(filepath, 'r') as file:
         content = file.read()
 
-        srch = re.compile('(str_kolmiJAM_[_a-zA-Z0-9]*)', re.IGNORECASE)
+        srch = re.compile(r'(str_kolmiJAM_[_a-zA-Z0-9]*)', re.IGNORECASE)
         fileStrings = srch.findall(content)
 
-        srch = re.compile('[^E][CL]STRING\(([_a-zA-Z0-9]*)\)', re.IGNORECASE)
+        srch = re.compile(r'[^E][CL]STRING\(([_a-zA-Z0-9]*)\)', re.IGNORECASE)
         modStrings = srch.findall(content)
         for localString in modStrings:
             fileStrings.append("str_kolmiJAM_{0}_{1}".format(selfmodule, localString))
 
-        srch = re.compile('E[CL]STRING\(([_a-zA-Z0-9]*),([_a-zA-Z0-9]*)\)')
+        srch = re.compile(r'E[CL]STRING\(([_a-zA-Z0-9]*),([_a-zA-Z0-9]*)\)')
         exStrings = srch.findall(content)
         for (exModule, exString) in exStrings:
             fileStrings.append("str_kolmiJAM_{0}_{1}".format(exModule, exString))
 
-        srch = re.compile('IGNORE_STRING_WARNING\([\'"]*([_a-zA-Z0-9]*)[\'"]*\)')
+        srch = re.compile(r'IGNORE_STRING_WARNING\([\'"]*([_a-zA-Z0-9]*)[\'"]*\)')
         ignoreWarnings = srch.findall(content)
 
     fileStrings = [s.lower() for s in fileStrings]
@@ -101,4 +101,4 @@ def main(argv):
     return countUndefinedStrings
 
 if __name__ == "__main__":
-    main(sys.argv)
+    sys.exit(main(sys.argv))

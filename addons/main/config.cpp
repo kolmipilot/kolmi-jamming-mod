@@ -9,7 +9,7 @@ class CfgPatches {
         requiredAddons[] = {"ace_common"};
         author = "kolmipilot";
         authors[] = {"kolmipilot"};
-        authorUrl = "https://github.com/kolmipilot/kolmi-jamming-mod";
+        authorUrl = CSTRING(url);
         VERSION_CONFIG;
     };
 };
