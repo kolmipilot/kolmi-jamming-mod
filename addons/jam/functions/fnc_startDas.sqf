@@ -123,32 +123,22 @@ private _id = [_plane, "IncomingMissile", {
         private _distanceM = _target distance _missile;
         private _dir = _target getDir _missile;
 
-        private _threats = getSensorThreats _target;
-        // Tag every missile threat with the seeker as a 4th element:
-        // [missileObj, "missile", [sensors], seeker]
-        private _missileThreats = (_threats select {(_x select 1) isEqualTo "missile"}) apply {
-            _x + [_seeker]
+        // Track the missile reported by the event directly. Not every airframe's sensors
+        // list it in getSensorThreats, and DAS must not rely on DECM to create the entry.
+        private _dasArray = _target getVariable [QGVAR(dasArray), []];
+        private _dasIndex = _dasArray findIf {(_x param [0, objNull]) isEqualTo _missile};
+        private _oldEntry = if (_dasIndex >= 0) then {_dasArray select _dasIndex} else {[]};
+        private _state = _oldEntry param [4, "TRACKING"];
+        private _expiry = _oldEntry param [5, 0];
+        private _dasEntry = [_missile, _seeker, _distanceM, _dir, _state, _expiry];
+
+        if (_dasIndex >= 0) then {
+            _dasArray set [_dasIndex, _dasEntry];
+        } else {
+            _dasArray pushBack _dasEntry;
         };
 
-        // The missile from this event, inside the threat list
-        private _index = _missileThreats findIf {(_x select 0) isEqualTo _missile};
-        if (_index >= 0) then {
-            private _seeker = (_missileThreats select _index) select 3;
-            private _dasArray = _target getVariable [QGVAR(dasArray), []];
-            private _dasIndex = _dasArray findIf {(_x param [0, objNull]) isEqualTo _missile};
-            private _oldEntry = if (_dasIndex >= 0) then {_dasArray select _dasIndex} else {[]};
-            private _state = _oldEntry param [4, "TRACKING"];
-            private _expiry = _oldEntry param [5, 0];
-            private _dasEntry = [_missile, _seeker, _distanceM, _dir, _state, _expiry];
-
-            if (_dasIndex >= 0) then {
-                _dasArray set [_dasIndex, _dasEntry];
-            } else {
-                _dasArray pushBack _dasEntry;
-            };
-
-            _target setVariable [QGVAR(dasArray), _dasArray, true];
-        };
+        _target setVariable [QGVAR(dasArray), _dasArray, true];
     }, 1, [_target, _missile, _shooter, _seeker, _ammo]] call CBA_fnc_addPerFrameHandler;
 
 // launch area traingulation

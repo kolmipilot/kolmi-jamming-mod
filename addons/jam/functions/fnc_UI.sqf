@@ -152,6 +152,7 @@ if (!isNil {_plane getVariable QGVAR(uiPfhHandle)}) then {
     }, 0.1, [_plane, _unit, time]] call CBA_fnc_addPerFrameHandler;
 
     TRACE_2("UI PFH started",_plane,_pfh);
-    _plane setVariable [QGVAR(uiPfhHandle), _pfh, true];
+    // PFH handles are only valid on this client, so do not broadcast
+    _plane setVariable [QGVAR(uiPfhHandle), _pfh];
 };
 

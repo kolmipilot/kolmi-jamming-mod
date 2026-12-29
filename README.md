@@ -21,7 +21,11 @@ Supported planes are chosen in the CBA settings:
 Enter class names separated by commas, e.g. `'Peral_F35B','B_Plane_Fighter_01_F'`.
 Only classes that exist in `CfgVehicles` are kept, so there is no need to worry about typos - invalid entries are simply ignored.
 
-Once a supported plane spawns, use the **`[EWS] Enable`** scroll-wheel action to turn on the defensive suite.
+Once a supported plane spawns, each system has its own scroll-wheel action and works independently of the others:
+
+- **`[DAS] OPR`** / **`[DAS] OFF`** – missile warning and the EW panel. Does not require DECM.
+- **`[DECM] AUTO`** / **`[DECM] STBY`** – jamming of radar-homing missiles.
+- **`[S-J] OVRD`** – area sensor jamming.
 
 ## Per-plane configuration (Eden Editor)
 
